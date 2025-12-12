@@ -44,26 +44,12 @@ export function DishList({ guests }: DishListProps) {
               key={guest.id}
               className="group flex flex-col animate-in fade-in-0 zoom-in-95 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:!scale-105 hover:shadow-2xl shadow-lg border-white/20"
             >
-              <CardHeader className="relative h-48 w-full overflow-hidden p-0 rounded-t-lg">
-                 {guest.imageUrl ? (
-                    <Image
-                      src={guest.imageUrl}
-                      alt={`Imagem festiva para ${guest.name}`}
-                      fill
-                      style={{ objectFit: 'cover' }}
-                      className="opacity-90 group-hover:opacity-100 transition-opacity"
-                    />
-                  ) : (
-                    <Skeleton className="h-full w-full" />
-                  )}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
-              </CardHeader>
-              <div className="p-6 pt-4 flex flex-col flex-grow">
-                 <div className="flex items-center gap-3 -mt-16">
+              <div className="p-6 flex flex-col flex-grow">
+                 <div className="flex items-center gap-3">
                   <div className="flex-shrink-0 grid place-content-center bg-primary text-primary-foreground rounded-full h-16 w-16 shadow-lg border-4 border-card">
                       <User className="w-8 h-8" />
                   </div>
-                  <CardTitle className="font-headline text-3xl text-white drop-shadow-md pt-12">{guest.name}</CardTitle>
+                  <CardTitle className="font-headline text-3xl text-foreground drop-shadow-md">{guest.name}</CardTitle>
                 </div>
 
                 <CardContent className="flex flex-col flex-grow space-y-4 pt-6 px-0 pb-0">
