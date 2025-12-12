@@ -16,8 +16,9 @@ type DishListProps = {
 };
 
 export function DishList({ guests }: DishListProps) {
+  const emptyStateImage = PlaceHolderImages.find(p => p.id === 'empty-state') || PlaceHolderImages[0];
+  
   if (guests.length === 0) {
-    const emptyStateImage = PlaceHolderImages.find(p => p.id === 'empty-state') || PlaceHolderImages[0];
     return (
       <div className="flex flex-col items-center justify-center rounded-xl border-2 border-dashed border-muted-foreground/30 bg-card/70 p-12 text-center h-full min-h-[400px]">
         <Gift className="w-24 h-24 text-primary opacity-60 mb-6" strokeWidth={1} />

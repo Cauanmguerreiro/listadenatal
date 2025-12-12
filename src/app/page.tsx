@@ -5,34 +5,21 @@ import type { GuestEntry } from "@/lib/types";
 import { GuestForm } from "@/components/guest-form";
 import { DishList } from "@/components/dish-list";
 import { Snowflake } from "lucide-react";
-import { generateDishImage } from "@/ai/flows/generate-dish-image-flow";
+import { PlaceHolderImages } from "@/lib/placeholder-images";
 
 export default function Home() {
   const [guests, setGuests] = useState<GuestEntry[]>([]);
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const handleAddGuest = async (guest: Omit<GuestEntry, "id" | "imageUrl">) => {
-    setIsGenerating(true);
-    try {
-      const { imageUrl } = await generateDishImage({
-        savoryDish: guest.savoryDish,
-        sweetDish: guest.sweetDish,
-      });
-
-      setGuests((prevGuests) => [
-        { ...guest, id: new Date().toISOString(), imageUrl },
-        ...prevGuests,
-      ]);
-    } catch (error) {
-      console.error("Erro ao gerar imagem:", error);
-      // Adicionar o convidado mesmo se a geração da imagem falhar, com uma imagem padrão
-      setGuests((prevGuests) => [
-        { ...guest, id: new Date().toISOString(), imageUrl: "/placeholder-image.jpg" }, // Adicione uma imagem padrão no public
-        ...prevGuests,
-      ]);
-    } finally {
-      setIsGenerating(false);
-    }
+  const handleAddGuest = (guest: Omit<GuestEntry, "id" | "imageUrl">) => {
+    // Escolhe uma imagem aleatória do banco de imagens, excluindo a primeira (empty-state)
+    const guestImages = PlaceHolderImages.filter(p => p.id.startsWith('guest-'));
+    const randomImage = guestImages[Math.floor(Math.random() * guestImages.length)];
+    
+    setGuests((prevGuests) => [
+      { ...guest, id: new Date().toISOString(), imageUrl: randomImage.imageUrl },
+      ...prevGuests,
+    ]);
   };
 
   return (

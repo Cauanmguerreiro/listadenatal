@@ -58,8 +58,8 @@ export function GuestForm({ onAddGuest, isGenerating }: GuestFormProps) {
   function onSubmit(values: z.infer<typeof formSchema>) {
     onAddGuest(values);
     toast({
-      title: "Pratos adicionados!",
-      description: `Estamos gerando uma imagem para os pratos de ${values.name}.`,
+      title: "Participante adicionado!",
+      description: `${values.name} foi adicionado(a) à lista da ceia.`,
       className: "bg-accent text-accent-foreground border-accent shadow-lg",
     });
     form.reset();
@@ -143,7 +143,7 @@ export function GuestForm({ onAddGuest, isGenerating }: GuestFormProps) {
               {isGenerating ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Gerando imagem...
+                  Adicionando...
                 </>
               ) : (
                 "Adicionar à Ceia"
