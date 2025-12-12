@@ -4,7 +4,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = {
-  title: "Natal Chef",
+  title: "Lista de Natal",
   description: "Organize a ceia de Natal perfeita com seus amigos e família!",
 };
 

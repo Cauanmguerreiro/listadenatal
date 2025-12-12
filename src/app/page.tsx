@@ -22,7 +22,7 @@ export default function Home() {
         <div className="flex items-center justify-center gap-4">
           <Snowflake className="text-primary h-10 w-10 md:h-12 md:w-12 animate-spin-slow" />
           <h1 className="text-6xl md:text-8xl font-bold font-headline text-foreground drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">
-            Natal Chef
+            Lista de Natal
           </h1>
           <Snowflake className="text-accent h-10 w-10 md:h-12 md:w-12 animate-spin-slow-reverse" />
         </div>
