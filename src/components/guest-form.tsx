@@ -22,7 +22,7 @@ import {
   CardTitle,
   CardDescription,
 } from "@/components/ui/card";
-import type { GuestEntry } from "@/lib/types";
+import type { Guest, Dish } from "@/lib/types";
 import { Loader2 } from "lucide-react";
 
 const formSchema = z.object({
@@ -39,7 +39,11 @@ const formSchema = z.object({
 });
 
 type GuestFormProps = {
-  onAddGuest: (guest: Omit<GuestEntry, "id" | "imageUrl">) => void;
+  onAddGuest: (
+    guestData: Omit<Guest, "id">,
+    savoryDishData: Omit<Dish, "id" | "guestId" | "type">,
+    sweetDishData: Omit<Dish, "id" | "guestId" | "type">
+  ) => void;
   isGenerating: boolean;
 };
 
@@ -56,10 +60,18 @@ export function GuestForm({ onAddGuest, isGenerating }: GuestFormProps) {
   });
 
   function onSubmit(values: z.infer<typeof formSchema>) {
-    onAddGuest(values);
+    const guestData = {
+      name: values.name,
+      attendingWith: values.companions ? values.companions.split('\n').filter(name => name.trim() !== '') : [],
+    };
+    const savoryDishData = { name: values.savoryDish };
+    const sweetDishData = { name: values.sweetDish };
+    
+    onAddGuest(guestData, savoryDishData, sweetDishData);
+
     toast({
-      title: "Participante adicionado!",
-      description: `${values.name} foi adicionado(a) à lista da ceia.`,
+      title: "Presença confirmada!",
+      description: `${values.name}, sua participação e seus pratos foram adicionados à lista.`,
       className: "bg-accent text-accent-foreground border-accent shadow-lg",
     });
     form.reset();
@@ -69,10 +81,10 @@ export function GuestForm({ onAddGuest, isGenerating }: GuestFormProps) {
     <Card className="sticky top-8 bg-card/70 backdrop-blur-sm shadow-xl border-white/20">
       <CardHeader>
         <CardTitle className="font-headline text-3xl">
-          Adicionar Convidado
+          Confirmar Presença
         </CardTitle>
         <CardDescription>
-          Preencha quem vai e o que levará para a ceia.
+          Preencha seus dados e o que você levará para a nossa ceia de Natal.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -143,10 +155,10 @@ export function GuestForm({ onAddGuest, isGenerating }: GuestFormProps) {
               {isGenerating ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Adicionando...
+                  Salvando...
                 </>
               ) : (
-                "Adicionar à Ceia"
+                "Confirmar na Ceia"
               )}
             </Button>
           </form>

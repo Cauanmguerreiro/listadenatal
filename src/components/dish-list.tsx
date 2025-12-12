@@ -7,16 +7,28 @@ import {
 import { UtensilsCrossed, CakeSlice, Users, User, Gift } from "lucide-react";
 import type { GuestEntry } from "@/lib/types";
 import { Separator } from "@/components/ui/separator";
-import Image from "next/image";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Skeleton } from "./ui/skeleton";
 
 type DishListProps = {
   guests: GuestEntry[];
+  isLoading: boolean;
 };
 
-export function DishList({ guests }: DishListProps) {
-  const emptyStateImage = PlaceHolderImages.find(p => p.id === 'empty-state') || PlaceHolderImages[0];
+export function DishList({ guests, isLoading }: DishListProps) {
+  
+  if (isLoading) {
+    return (
+      <div className="space-y-8">
+        <h2 className="text-4xl md:text-5xl font-bold font-headline text-foreground text-center lg:text-left drop-shadow-md">
+          Ceia Coletiva
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <Skeleton className="h-64 w-full rounded-xl" />
+          <Skeleton className="h-64 w-full rounded-xl" />
+        </div>
+      </div>
+    );
+  }
   
   if (guests.length === 0) {
     return (
@@ -26,7 +38,7 @@ export function DishList({ guests }: DishListProps) {
           A lista da ceia está vazia!
         </h3>
         <p className="text-muted-foreground mt-2 max-w-sm">
-          Adicione o primeiro convidado no formulário para começar a organizar a festa.
+          Seja o primeiro a confirmar presença e adicione o que você vai levar!
         </p>
       </div>
     );
@@ -42,7 +54,7 @@ export function DishList({ guests }: DishListProps) {
           return (
             <Card
               key={guest.id}
-              className="group flex flex-col animate-in fade-in-0 zoom-in-95 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:!scale-105 hover:shadow-2xl shadow-lg border-white/20"
+              className="flex flex-col animate-in fade-in-0 zoom-in-95 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:!scale-105 hover:shadow-2xl shadow-lg border-white/20"
             >
               <div className="p-6 flex flex-col flex-grow">
                  <div className="flex items-center gap-3">

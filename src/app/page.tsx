@@ -1,26 +1,103 @@
 "use client";
 
-import { useState } from "react";
-import type { GuestEntry } from "@/lib/types";
+import { useEffect, useMemo, useState } from "react";
+import type { Guest, Dish } from "@/lib/types";
 import { GuestForm } from "@/components/guest-form";
 import { DishList } from "@/components/dish-list";
-import { Snowflake } from "lucide-react";
-import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Snowflake, User as UserIcon } from "lucide-react";
+import {
+  useAuth,
+  useCollection,
+  useFirebase,
+  useMemoFirebase,
+  useUser,
+} from "@/firebase";
+import { addDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, doc } from "firebase/firestore";
+import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 export default function Home() {
-  const [guests, setGuests] = useState<GuestEntry[]>([]);
+  const { firestore, isUserLoading } = useFirebase();
+  const { user } = useUser();
+  const auth = useAuth();
   const [isGenerating, setIsGenerating] = useState(false);
 
-  const handleAddGuest = (guest: Omit<GuestEntry, "id" | "imageUrl">) => {
-    // Escolhe uma imagem aleatória do banco de imagens, excluindo a primeira (empty-state)
-    const guestImages = PlaceHolderImages.filter(p => p.id.startsWith('guest-'));
-    const randomImage = guestImages[Math.floor(Math.random() * guestImages.length)];
+  const guestsRef = useMemoFirebase(
+    () => (firestore ? collection(firestore, "guests") : null),
+    [firestore]
+  );
+  const { data: guests, isLoading: isLoadingGuests } = useCollection<Guest>(guestsRef);
+
+  const dishesRef = useMemoFirebase(
+    () => (firestore ? collection(firestore, "dishes") : null),
+    [firestore]
+  );
+  const { data: dishes, isLoading: isLoadingDishes } = useCollection<Dish>(dishesRef);
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      initiateAnonymousSignIn(auth);
+    }
+  }, [isUserLoading, user, auth]);
+
+  const handleAddGuest = async (
+    guestData: Omit<Guest, "id">,
+    savoryDishData: Omit<Dish, "id" | "guestId" | "type">,
+    sweetDishData: Omit<Dish, "id" | "guestId" | "type">
+  ) => {
+    if (!firestore || !user) return;
+    setIsGenerating(true);
+
+    const guestRef = doc(firestore, "guests", user.uid);
+    setDocumentNonBlocking(guestRef, { ...guestData, id: user.uid }, { merge: true });
+
+    const savoryDishId = doc(collection(firestore, "dishes")).id;
+    const savoryDishRef = doc(firestore, "dishes", savoryDishId);
+    setDocumentNonBlocking(savoryDishRef, {
+      ...savoryDishData,
+      id: savoryDishId,
+      guestId: user.uid,
+      type: "savory",
+    }, { merge: true });
+
+    const sweetDishId = doc(collection(firestore, "dishes")).id;
+    const sweetDishRef = doc(firestore, "dishes", sweetDishId);
+    setDocumentNonBlocking(sweetDishRef, {
+      ...sweetDishData,
+      id: sweetDishId,
+      guestId: user.uid,
+      type: "sweet",
+    }, { merge: true });
     
-    setGuests((prevGuests) => [
-      { ...guest, id: new Date().toISOString(), imageUrl: randomImage.imageUrl },
-      ...prevGuests,
-    ]);
+    setIsGenerating(false);
   };
+  
+  const guestEntries = useMemo(() => {
+    if (!guests || !dishes) return [];
+    return guests.map((guest) => {
+      const guestDishes = dishes.filter((dish) => dish.guestId === guest.id);
+      const savoryDish = guestDishes.find((d) => d.type === 'savory');
+      const sweetDish = guestDishes.find((d) => d.type === 'sweet');
+      return {
+        id: guest.id,
+        name: guest.name,
+        companions: guest.attendingWith?.join('\n') || '',
+        savoryDish: savoryDish?.name || 'Não informado',
+        sweetDish: sweetDish?.name || 'Não informado',
+      };
+    });
+  }, [guests, dishes]);
+
+  if (isUserLoading) {
+     return (
+      <div className="flex flex-col items-center justify-center min-h-screen w-full p-4 sm:p-8">
+        <Snowflake className="text-primary h-16 w-16 animate-spin-slow" />
+        <p className="text-white mt-4 text-lg">Carregando...</p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col items-center min-h-screen w-full p-4 sm:p-8 bg-background/80 dark:bg-background/80 backdrop-blur-md">
@@ -39,10 +116,14 @@ export default function Home() {
 
       <main className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
         <div className="lg:col-span-1">
-          <GuestForm onAddGuest={handleAddGuest} isGenerating={isGenerating} />
+          {user ? (
+            <GuestForm onAddGuest={handleAddGuest} isGenerating={isGenerating} />
+          ) : (
+             <Skeleton className="h-[580px] w-full rounded-xl" />
+          )}
         </div>
         <div className="lg:col-span-2">
-          <DishList guests={guests} />
+          <DishList guests={guestEntries} isLoading={isLoadingGuests || isLoadingDishes} />
         </div>
       </main>
 
