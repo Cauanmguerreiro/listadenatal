@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "empty-state",
+      "description": "Uma ilustração de presentes de Natal para indicar uma lista vazia.",
+      "imageUrl": "https://images.unsplash.com/photo-1604936243528-8fc27e66ece6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjaHJpc3RtYXMlMjBnaWZ0c3xlbnwwfHx8fDE3NjU0NjQwMDl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "christmas gifts"
+    },
+    {
+      "id": "guest-1",
+      "description": "Uma imagem festiva para o cartão do convidado.",
+      "imageUrl": "https://images.unsplash.com/photo-1576918854402-83b3819fe826?q=80&w=600",
+      "imageHint": "christmas table"
+    },
+    {
+      "id": "guest-2",
+      "description": "Uma imagem festiva para o cartão do convidado.",
+      "imageUrl": "https://images.unsplash.com/photo-1572241523326-331343405559?q=80&w=600",
+      "imageHint": "christmas food"
+    },
+    {
+      "id": "guest-3",
+      "description": "Uma imagem festiva para o cartão do convidado.",
+      "imageUrl": "https://images.unsplash.com/photo-1545041753-431441584281?q=80&w=600",
+      "imageHint": "christmas decorations"
+    },
+    {
+      "id": "guest-4",
+      "description": "Uma imagem festiva para o cartão do convidado.",
+      "imageUrl": "https://images.unsplash.com/photo-1512864084360-193342359142?q=80&w=600",
+      "imageHint": "christmas lights"
+    },
+    {
+      "id": "guest-5",
+      "description": "Uma imagem festiva para o cartão do convidado.",
+      "imageUrl": "https://images.unsplash.com/photo-1605889596099-66133495a639?q=80&w=600",
+      "imageHint": "christmas ornaments"
+    },
+    {
+      "id": "guest-6",
+      "description": "Uma imagem festiva para o cartão do convidado.",
+      "imageUrl": "https://images.unsplash.com/photo-1513299238334-39903144816c?q=80&w=600",
+      "imageHint": "winter cabin"
+    }
+  ]
 }

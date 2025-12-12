@@ -4,7 +4,7 @@ import { useState } from "react";
 import type { GuestEntry } from "@/lib/types";
 import { GuestForm } from "@/components/guest-form";
 import { DishList } from "@/components/dish-list";
-import { TreePine } from "lucide-react";
+import { Snowflake } from "lucide-react";
 
 export default function Home() {
   const [guests, setGuests] = useState<GuestEntry[]>([]);
@@ -17,21 +17,22 @@ export default function Home() {
   };
 
   return (
-    <div className="flex flex-col items-center min-h-screen w-full p-4 sm:p-8 bg-background/80 backdrop-blur-sm">
-      <header className="w-full max-w-6xl mx-auto mb-8 text-center">
+    <div className="flex flex-col items-center min-h-screen w-full p-4 sm:p-8 bg-background/80 dark:bg-background/80 backdrop-blur-md">
+      <header className="w-full max-w-6xl mx-auto mb-12 text-center">
         <div className="flex items-center justify-center gap-4">
-          <TreePine className="text-primary h-10 w-10 md:h-12 md:w-12" />
-          <h1 className="text-5xl md:text-6xl font-bold font-headline text-foreground">
+          <Snowflake className="text-primary h-10 w-10 md:h-12 md:w-12 animate-spin-slow" />
+          <h1 className="text-6xl md:text-8xl font-bold font-headline text-foreground drop-shadow-[0_2px_3px_rgba(0,0,0,0.4)]">
             Natal Chef
           </h1>
-          <TreePine className="text-accent h-10 w-10 md:h-12 md:w-12" />
+          <Snowflake className="text-accent h-10 w-10 md:h-12 md:w-12 animate-spin-slow-reverse" />
         </div>
-        <p className="mt-2 text-lg text-muted-foreground max-w-xl mx-auto">
-          Organize a ceia de Natal perfeita com seus amigos e família!
+        <p className="mt-4 text-xl text-muted-foreground max-w-2xl mx-auto">
+          Organize a ceia de Natal perfeita com seus amigos e família! Junte
+          todos para compartilhar pratos deliciosos e momentos inesquecíveis.
         </p>
       </header>
 
-      <main className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+      <main className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
         <div className="lg:col-span-1">
           <GuestForm onAddGuest={handleAddGuest} />
         </div>
@@ -40,8 +41,8 @@ export default function Home() {
         </div>
       </main>
 
-      <footer className="w-full max-w-6xl mx-auto mt-12 text-center text-muted-foreground text-sm">
-        <p>Feito com ❤️ para um Natal delicioso.</p>
+      <footer className="w-full max-w-6xl mx-auto mt-16 text-center text-muted-foreground text-sm">
+        <p>Feito com ❤️ para um Natal delicioso e cheio de alegria.</p>
       </footer>
     </div>
   );

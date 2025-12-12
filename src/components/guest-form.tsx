@@ -58,15 +58,15 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
     toast({
       title: "Pratos adicionados!",
       description: `${values.name} e seus pratos foram adicionados à lista.`,
-      className: "bg-accent text-accent-foreground border-accent",
+      className: "bg-accent text-accent-foreground border-accent shadow-lg",
     });
     form.reset();
   }
 
   return (
-    <Card className="sticky top-8">
+    <Card className="sticky top-8 bg-card/70 backdrop-blur-sm shadow-xl border-white/20">
       <CardHeader>
-        <CardTitle className="font-headline text-2xl">
+        <CardTitle className="font-headline text-3xl">
           Adicionar Convidado
         </CardTitle>
         <CardDescription>
@@ -83,7 +83,7 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
                 <FormItem>
                   <FormLabel>Seu Nome</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: João Silva" {...field} />
+                    <Input placeholder="Ex: Maria" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -112,7 +112,7 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
                 <FormItem>
                   <FormLabel>Prato Salgado</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Peru assado" {...field} />
+                    <Input placeholder="Ex: Peru assado com farofa" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -125,13 +125,17 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
                 <FormItem>
                   <FormLabel>Prato Doce</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Rabanada" {...field} />
+                    <Input placeholder="Ex: Rabanada com doce de leite" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full" size="lg">
+            <Button
+              type="submit"
+              className="w-full transition-transform hover:scale-105 shadow-lg"
+              size="lg"
+            >
               Adicionar à Ceia
             </Button>
           </form>
