@@ -27,8 +27,7 @@ export default function Home() {
           <Snowflake className="text-accent h-10 w-10 md:h-12 md:w-12 animate-spin-slow-reverse" />
         </div>
         <p className="mt-4 text-xl text-muted-foreground max-w-2xl mx-auto">
-          Organize a ceia de Natal perfeita com seus amigos e família! Junte
-          todos para compartilhar pratos deliciosos e momentos inesquecíveis.
+          A magia do Natal está no ar! Vamos celebrar juntos em família e criar memórias inesquecíveis. Nosso encontro será no dia 24/12, na Rua Bagé, 54.
         </p>
       </header>
 
