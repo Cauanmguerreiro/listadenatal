@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { Guest, Dish } from "@/lib/types";
 import { GuestForm } from "@/components/guest-form";
 import { DishList } from "@/components/dish-list";
-import { Snowflake, User as UserIcon } from "lucide-react";
+import { Snowflake } from "lucide-react";
 import {
   useAuth,
   useCollection,
@@ -12,16 +12,17 @@ import {
   useMemoFirebase,
   useUser,
 } from "@/firebase";
-import { addDocumentNonBlocking, setDocumentNonBlocking } from "@/firebase/non-blocking-updates";
-import { collection, doc } from "firebase/firestore";
+import { setDocumentNonBlocking, deleteDocumentNonBlocking } from "@/firebase/non-blocking-updates";
+import { collection, doc, query, where, getDocs } from "firebase/firestore";
 import { initiateAnonymousSignIn } from "@/firebase/non-blocking-login";
-import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Home() {
   const { firestore, isUserLoading } = useFirebase();
   const { user } = useUser();
   const auth = useAuth();
+  const { toast } = useToast();
   const [isGenerating, setIsGenerating] = useState(false);
 
   const guestsRef = useMemoFirebase(
@@ -74,6 +75,28 @@ export default function Home() {
     setIsGenerating(false);
   };
   
+  const handleDeleteGuest = async (guestId: string) => {
+    if (!firestore) return;
+  
+    // Delete the guest document
+    const guestRef = doc(firestore, "guests", guestId);
+    deleteDocumentNonBlocking(guestRef);
+  
+    // Find and delete associated dishes
+    const q = query(collection(firestore, "dishes"), where("guestId", "==", guestId));
+    const querySnapshot = await getDocs(q);
+    querySnapshot.forEach((document) => {
+      const dishRef = doc(firestore, "dishes", document.id);
+      deleteDocumentNonBlocking(dishRef);
+    });
+
+    toast({
+      title: "Participação removida",
+      description: "Sua confirmação e pratos foram removidos da lista.",
+      variant: "destructive"
+    });
+  };
+
   const guestEntries = useMemo(() => {
     if (!guests || !dishes) return [];
     return guests.map((guest) => {
@@ -123,7 +146,12 @@ export default function Home() {
           )}
         </div>
         <div className="lg:col-span-2">
-          <DishList guests={guestEntries} isLoading={isLoadingGuests || isLoadingDishes} />
+          <DishList 
+            guests={guestEntries} 
+            isLoading={isLoadingGuests || isLoadingDishes}
+            currentUserId={user?.uid || null}
+            onDeleteGuest={handleDeleteGuest}
+          />
         </div>
       </main>
 

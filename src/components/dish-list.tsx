@@ -4,17 +4,31 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { UtensilsCrossed, CakeSlice, Users, User, Gift } from "lucide-react";
+import { UtensilsCrossed, CakeSlice, Users, User, Gift, Trash2 } from "lucide-react";
 import type { GuestEntry } from "@/lib/types";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "./ui/skeleton";
+import { Button } from "./ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 type DishListProps = {
   guests: GuestEntry[];
   isLoading: boolean;
+  currentUserId: string | null;
+  onDeleteGuest: (guestId: string) => void;
 };
 
-export function DishList({ guests, isLoading }: DishListProps) {
+export function DishList({ guests, isLoading, currentUserId, onDeleteGuest }: DishListProps) {
   
   if (isLoading) {
     return (
@@ -54,14 +68,40 @@ export function DishList({ guests, isLoading }: DishListProps) {
           return (
             <Card
               key={guest.id}
-              className="flex flex-col animate-in fade-in-0 zoom-in-95 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:!scale-105 hover:shadow-2xl shadow-lg border-white/20"
+              className="flex flex-col animate-in fade-in-0 zoom-in-95 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:shadow-2xl shadow-lg border-white/20"
             >
               <div className="p-6 flex flex-col flex-grow">
-                 <div className="flex items-center gap-3">
-                  <div className="flex-shrink-0 grid place-content-center bg-primary text-primary-foreground rounded-full h-16 w-16 shadow-lg border-4 border-card">
-                      <User className="w-8 h-8" />
+                 <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="flex-shrink-0 grid place-content-center bg-primary text-primary-foreground rounded-full h-16 w-16 shadow-lg border-4 border-card">
+                        <User className="w-8 h-8" />
+                    </div>
+                    <CardTitle className="font-headline text-3xl text-foreground drop-shadow-md">{guest.name}</CardTitle>
                   </div>
-                  <CardTitle className="font-headline text-3xl text-foreground drop-shadow-md">{guest.name}</CardTitle>
+                  {currentUserId === guest.id && (
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 flex-shrink-0 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                          <Trash2 className="w-4 h-4" />
+                          <span className="sr-only">Apagar</span>
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Você tem certeza?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Esta ação não pode ser desfeita. Isso removerá permanentemente sua confirmação e os pratos que você ia levar.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                          <AlertDialogAction onClick={() => onDeleteGuest(guest.id)} className="bg-destructive hover:bg-destructive/90">
+                            Sim, apagar
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  )}
                 </div>
 
                 <CardContent className="flex flex-col flex-grow space-y-4 pt-6 px-0 pb-0">
