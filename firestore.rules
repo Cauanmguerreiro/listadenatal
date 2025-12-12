@@ -1,0 +1,138 @@
+/**
+ * Core Philosophy: This ruleset implements a "Public Read, Owner Write" security model for a
+ * Christmas dinner coordination app. All data, including the guest list and the dishes being
+ * brought, is publicly readable by anyone to foster a collaborative and open environment.
+ * However, only the authenticated user who created a specific entry (their guest registration or
+ * the dish they are bringing) is authorized to modify or delete it.
+ *
+ * Data Structure: The data model is flat, consisting of two top-level collections:
+ *   - /guests/{guestId}: Stores guest information, where {guestId} is the user's UID.
+ *   - /dishes/{dishId}: Stores dish information.
+ *
+ * Key Security Decisions:
+ * - Public Read Access: All data in /guests and /dishes is publicly queryable ('list') and
+ *   readable ('get'). This allows anyone, even unauthenticated visitors, to see the event details.
+ * - Strict Ownership for Writes: All write operations (create, update, delete) require an
+ *   authenticated user. A user can only create their own guest profile and can only create dishes
+ *   linked to their profile. They can only modify or delete data they own.
+ * - Path-based vs. Field-based Ownership:
+ *   - Guest ownership is determined by the document's path (/guests/{userId}).
+ *   - Dish ownership is determined by a denormalized 'guestId' field within the document.
+ * - No User Listing: The rules do not provide a mechanism to list all Firebase Auth users.
+ *
+ * Denormalization for Authorization: To ensure fast and secure authorization, each 'Dish'
+ * document contains a denormalized 'guestId' field. This allows rules on the /dishes/{dishId}
+ * path to check for ownership directly from the document's data without needing a slow and costly
+ * 'get' call to another document.
+ *
+ * Structural Segregation: This principle is not applicable as the data model does not contain
+ * mixed-privacy data (e.g., drafts vs. published content). All data is treated as public.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Helper Functions
+    // ------------------------------------------------------------------
+
+    /**
+     * Returns true if the user is signed in.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Returns true if the requesting user's UID matches the provided userId.
+     * This is the fundamental check for document ownership.
+     */
+    function isOwner(userId) {
+      return request.auth.uid == userId;
+    }
+
+    /**
+     * Returns true if the document being written to already exists.
+     * CRITICAL for all update and delete operations to prevent modifying non-existent data.
+     */
+    function isExistingDocument() {
+      return resource != null;
+    }
+
+    /**
+     * Validates relational integrity for a new Guest document on create.
+     * Ensures the internal 'id' field matches the document's path ID ({guestId}).
+     */
+    function isValidGuestCreate(guestId) {
+      return request.resource.data.id == guestId;
+    }
+
+    /**
+     * Ensures critical relational fields on a Guest document are not changed on update.
+     * The owner's ID must be immutable.
+     */
+    function isImmutableGuest() {
+      return request.resource.data.id == resource.data.id;
+    }
+    
+    /**
+     * Validates relational integrity for a new Dish document on create.
+     * Ensures the internal 'id' field matches the document's path ID ({dishId}).
+     */
+    function isValidDishCreate(dishId) {
+      return request.resource.data.id == dishId;
+    }
+    
+    /**
+     * Ensures critical relational fields on a Dish document are not changed on update.
+     * Both the document ID and the owner's guestId must be immutable.
+     */
+    function isImmutableDish() {
+      let isIdImmutable = request.resource.data.id == resource.data.id;
+      let isOwnerImmutable = request.resource.data.guestId == resource.data.guestId;
+      return isIdImmutable && isOwnerImmutable;
+    }
+
+
+    // ------------------------------------------------------------------
+    // Collection Rules: /guests
+    // ------------------------------------------------------------------
+
+    /**
+     * @description Controls access to Guest documents. Allows public reads, but writes are
+     *              restricted to the owner of the guest profile.
+     * @path        /guests/{guestId}
+     * @allow       (get) Any user, signed in or not, can view a specific guest's details.
+     * @allow       (create) A signed-in user with uid 'user123' creates their own profile at /guests/user123.
+     * @deny        (update) A user with uid 'user456' tries to update the document at /guests/user123.
+     * @principle   Enforces self-creation and document ownership using the path's wildcard {guestId}.
+     */
+    match /guests/{guestId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isOwner(guestId) && isValidGuestCreate(guestId);
+      allow update: if isSignedIn() && isOwner(guestId) && isExistingDocument() && isImmutableGuest();
+      allow delete: if isSignedIn() && isOwner(guestId) && isExistingDocument();
+    }
+
+
+    // ------------------------------------------------------------------
+    // Collection Rules: /dishes
+    // ------------------------------------------------------------------
+
+    /**
+     * @description Controls access to Dish documents. Allows public reads, but writes are
+     *              restricted to the user who is bringing the dish.
+     * @path        /dishes/{dishId}
+     * @allow       (list) Any user, signed in or not, can see the full list of dishes.
+     * @allow       (create) A user with uid 'user123' creates a new dish with { guestId: 'user123' }.
+     * @deny        (delete) A user with uid 'user456' tries to delete a dish where resource.data.guestId is 'user123'.
+     * @principle   Uses a denormalized 'guestId' field within the document to enforce ownership for writes.
+     */
+    match /dishes/{dishId} {
+      allow get, list: if true;
+      allow create: if isSignedIn() && isOwner(request.resource.data.guestId) && isValidDishCreate(dishId);
+      allow update: if isSignedIn() && isOwner(resource.data.guestId) && isExistingDocument() && isImmutableDish();
+      allow delete: if isSignedIn() && isOwner(resource.data.guestId) && isExistingDocument();
+    }
+  }
+}

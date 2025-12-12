@@ -1,0 +1,108 @@
+{
+  "entities": {
+    "Guest": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Guest",
+      "type": "object",
+      "description": "Represents a guest attending the Christmas dinner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Guest entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the guest."
+        },
+        "attendingWith": {
+          "type": "array",
+          "description": "List of guest names attending with this guest.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Dish": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Dish",
+      "type": "object",
+      "description": "Represents a dish brought to the Christmas dinner.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the Dish entity."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the dish."
+        },
+        "type": {
+          "type": "string",
+          "description": "Type of dish (savory or sweet).",
+          "format": "enum",
+          "items": {
+            "type": "string"
+          }
+        },
+        "guestId": {
+          "type": "string",
+          "description": "Reference to Guest. (Relationship: Guest 1:N Dish)"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "type",
+        "guestId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/guests/{guestId}",
+        "definition": {
+          "entityName": "Guest",
+          "schema": {
+            "$ref": "#/backend/entities/Guest"
+          },
+          "description": "Stores information about each guest attending the Christmas dinner.",
+          "params": [
+            {
+              "name": "guestId",
+              "description": "Unique identifier for the guest."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/dishes/{dishId}",
+        "definition": {
+          "entityName": "Dish",
+          "schema": {
+            "$ref": "#/backend/entities/Dish"
+          },
+          "description": "Stores information about each dish, including the guest who is bringing it. Includes denormalized 'guestId' for authorization independence.",
+          "params": [
+            {
+              "name": "dishId",
+              "description": "Unique identifier for the dish."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure is designed to manage guest and dish information for the Natal Chef application. It prioritizes Authorization Independence by denormalizing the relationship between guests and dishes.  Each dish includes the `guestId` to facilitate easy querying and management of dishes associated with a specific guest. The structure also enables secure list operations (QAPs) by segregating guest data from dish data, and each dish is directly linked to a specific guest.\n\nThe structure uses path-based ownership for associating dishes to guests, which simplifies security rules.  This approach ensures that only the authenticated user (guest) can manage the dishes they are bringing.\n\n**Authorization Independence:** The `Dish` documents store the `guestId`, removing the need to perform `get()` operations to validate ownership based on a parent document, thus enabling atomic operations.\n\n**QAPs:** Secure list operations are supported because the dishes collection can be queried directly with the `guestId` field, ensuring that users can only list dishes associated with their guest profile."
+  }
+}
