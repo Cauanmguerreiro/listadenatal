@@ -5,15 +5,34 @@ import type { GuestEntry } from "@/lib/types";
 import { GuestForm } from "@/components/guest-form";
 import { DishList } from "@/components/dish-list";
 import { Snowflake } from "lucide-react";
+import { generateDishImage } from "@/ai/flows/generate-dish-image-flow";
 
 export default function Home() {
   const [guests, setGuests] = useState<GuestEntry[]>([]);
+  const [isGenerating, setIsGenerating] = useState(false);
 
-  const handleAddGuest = (guest: Omit<GuestEntry, "id">) => {
-    setGuests((prevGuests) => [
-      { ...guest, id: new Date().toISOString() },
-      ...prevGuests,
-    ]);
+  const handleAddGuest = async (guest: Omit<GuestEntry, "id" | "imageUrl">) => {
+    setIsGenerating(true);
+    try {
+      const { imageUrl } = await generateDishImage({
+        savoryDish: guest.savoryDish,
+        sweetDish: guest.sweetDish,
+      });
+
+      setGuests((prevGuests) => [
+        { ...guest, id: new Date().toISOString(), imageUrl },
+        ...prevGuests,
+      ]);
+    } catch (error) {
+      console.error("Erro ao gerar imagem:", error);
+      // Adicionar o convidado mesmo se a geração da imagem falhar, com uma imagem padrão
+      setGuests((prevGuests) => [
+        { ...guest, id: new Date().toISOString(), imageUrl: "/placeholder-image.jpg" }, // Adicione uma imagem padrão no public
+        ...prevGuests,
+      ]);
+    } finally {
+      setIsGenerating(false);
+    }
   };
 
   return (
@@ -33,7 +52,7 @@ export default function Home() {
 
       <main className="w-full max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-12 items-start">
         <div className="lg:col-span-1">
-          <GuestForm onAddGuest={handleAddGuest} />
+          <GuestForm onAddGuest={handleAddGuest} isGenerating={isGenerating} />
         </div>
         <div className="lg:col-span-2">
           <DishList guests={guests} />

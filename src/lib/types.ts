@@ -4,4 +4,5 @@ export type GuestEntry = {
   companions: string;
   savoryDish: string;
   sweetDish: string;
+  imageUrl: string;
 };

@@ -23,6 +23,7 @@ import {
   CardDescription,
 } from "@/components/ui/card";
 import type { GuestEntry } from "@/lib/types";
+import { Loader2 } from "lucide-react";
 
 const formSchema = z.object({
   name: z.string().min(2, {
@@ -38,10 +39,11 @@ const formSchema = z.object({
 });
 
 type GuestFormProps = {
-  onAddGuest: (guest: Omit<GuestEntry, "id">) => void;
+  onAddGuest: (guest: Omit<GuestEntry, "id" | "imageUrl">) => void;
+  isGenerating: boolean;
 };
 
-export function GuestForm({ onAddGuest }: GuestFormProps) {
+export function GuestForm({ onAddGuest, isGenerating }: GuestFormProps) {
   const { toast } = useToast();
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -57,7 +59,7 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
     onAddGuest(values);
     toast({
       title: "Pratos adicionados!",
-      description: `${values.name} e seus pratos foram adicionados à lista.`,
+      description: `Estamos gerando uma imagem para os pratos de ${values.name}.`,
       className: "bg-accent text-accent-foreground border-accent shadow-lg",
     });
     form.reset();
@@ -83,7 +85,7 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
                 <FormItem>
                   <FormLabel>Seu Nome</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Maria" {...field} />
+                    <Input placeholder="Ex: Maria" {...field} disabled={isGenerating} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -99,6 +101,7 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
                     <Textarea
                       placeholder="Liste os nomes, um por linha..."
                       {...field}
+                      disabled={isGenerating}
                     />
                   </FormControl>
                   <FormMessage />
@@ -112,7 +115,7 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
                 <FormItem>
                   <FormLabel>Prato Salgado</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Peru assado com farofa" {...field} />
+                    <Input placeholder="Ex: Peru assado com farofa" {...field} disabled={isGenerating}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -125,7 +128,7 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
                 <FormItem>
                   <FormLabel>Prato Doce</FormLabel>
                   <FormControl>
-                    <Input placeholder="Ex: Rabanada com doce de leite" {...field} />
+                    <Input placeholder="Ex: Rabanada com doce de leite" {...field} disabled={isGenerating}/>
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -135,8 +138,16 @@ export function GuestForm({ onAddGuest }: GuestFormProps) {
               type="submit"
               className="w-full transition-transform hover:scale-105 shadow-lg"
               size="lg"
+              disabled={isGenerating}
             >
-              Adicionar à Ceia
+              {isGenerating ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Gerando imagem...
+                </>
+              ) : (
+                "Adicionar à Ceia"
+              )}
             </Button>
           </form>
         </Form>

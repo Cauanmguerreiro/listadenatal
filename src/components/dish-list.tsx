@@ -9,6 +9,7 @@ import type { GuestEntry } from "@/lib/types";
 import { Separator } from "@/components/ui/separator";
 import Image from "next/image";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Skeleton } from "./ui/skeleton";
 
 type DishListProps = {
   guests: GuestEntry[];
@@ -30,31 +31,30 @@ export function DishList({ guests }: DishListProps) {
     );
   }
 
-  const cardImages = PlaceHolderImages.filter(p => p.id.startsWith('guest-'));
-
   return (
     <div className="space-y-8">
       <h2 className="text-4xl md:text-5xl font-bold font-headline text-foreground text-center lg:text-left drop-shadow-md">
         Ceia Coletiva
       </h2>
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {guests.map((guest, index) => {
-          const imageData = cardImages[index % cardImages.length];
-
+        {guests.map((guest) => {
           return (
             <Card
               key={guest.id}
               className="flex flex-col animate-in fade-in-0 zoom-in-95 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:!scale-105 hover:shadow-2xl shadow-lg border-white/20"
             >
               <CardHeader className="relative h-48 w-full overflow-hidden p-0 rounded-t-lg">
-                 <Image
-                    src={imageData.imageUrl}
-                    alt={imageData.description}
-                    fill
-                    style={{ objectFit: 'cover' }}
-                    data-ai-hint={imageData.imageHint}
-                    className="opacity-90 group-hover:opacity-100 transition-opacity"
-                  />
+                 {guest.imageUrl ? (
+                    <Image
+                      src={guest.imageUrl}
+                      alt={`Imagem festiva para ${guest.name}`}
+                      fill
+                      style={{ objectFit: 'cover' }}
+                      className="opacity-90 group-hover:opacity-100 transition-opacity"
+                    />
+                  ) : (
+                    <Skeleton className="h-full w-full" />
+                  )}
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
               </CardHeader>
               <div className="p-6 pt-4 flex flex-col flex-grow">
