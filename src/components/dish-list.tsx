@@ -42,7 +42,7 @@ export function DishList({ guests }: DishListProps) {
           return (
             <Card
               key={guest.id}
-              className="flex flex-col animate-in fade-in-0 zoom-in-95 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:!scale-105 hover:shadow-2xl shadow-lg border-white/20"
+              className="group flex flex-col animate-in fade-in-0 zoom-in-95 bg-card/70 backdrop-blur-sm transition-all duration-300 hover:!scale-105 hover:shadow-2xl shadow-lg border-white/20"
             >
               <CardHeader className="relative h-48 w-full overflow-hidden p-0 rounded-t-lg">
                  {guest.imageUrl ? (
